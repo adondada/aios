@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify an installed AI OS desktop (test targets only)
+After=display-manager.service
+Wants=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/aios/installed-ready
+TimeoutStartSec=9min
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

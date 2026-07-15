@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+username=aios-test
+display_ready=0
+session_ready=0
+assistant_ready=0
+assistant_socket_ready=0
+shortcut_ready=0
+chat_ready=0
+assistant_last_attempt=-20
+
+failure_marker() {
+  if [[ -w /dev/ttyS0 ]]; then
+    printf 'AIOS_INSTALLED_FAILED %s\n' "${1:-readiness=0}" > /dev/ttyS0
+  fi
+}
+trap 'failure_marker interrupted=1; exit 1' TERM INT
+
+root_hash="$(getent shadow root 2>/dev/null | cut -d: -f2 || true)"
+user_hash="$(getent shadow "${username}" 2>/dev/null | cut -d: -f2 || true)"
+if id -u aios >/dev/null 2>&1 \
+  || [[ -e /etc/sudoers.d/10-aios-live ]] \
+  || [[ -e /usr/bin/aios-setup ]] \
+  || [[ "${root_hash}" != '!'* && "${root_hash}" != '*'* ]] \
+  || [[ -z "${user_hash}" || "${user_hash}" == '!'* || "${user_hash}" == '*'* ]] \
+  || ! id -nG "${username}" | tr ' ' '\n' | grep -qx wheel \
+  || ! grep -qx 'ID=aios' /etc/os-release \
+  || [[ ! -L /etc/systemd/user/default.target.wants/aios-assistantd.service ]]; then
+  failure_marker invariants=0
+  exit 1
+fi
+
+deadline=$((SECONDS + 480))
+while (( SECONDS < deadline )); do
+  # A successful reply is accepted only in the same iteration that reaches the
+  # final marker; stale success can never outlive the broker socket/service.
+  assistant_ready=0
+  assistant_socket_ready=0
+  shortcut_ready=0
+  chat_ready=0
+  systemctl is-active --quiet display-manager.service && display_ready=1 || display_ready=0
+  session_pid="$(pgrep -u "${username}" -x xfce4-session | head -n 1 || true)"
+  [[ -n "${session_pid}" ]] && session_ready=1 || session_ready=0
+
+  if (( session_ready )); then
+    uid="$(id -u "${username}")"
+    runtime="/run/user/${uid}"
+    bus="unix:path=${runtime}/bus"
+
+    if [[ -S "${runtime}/bus" ]]; then
+      shortcut="$({
+        timeout 3 runuser -u "${username}" -- env \
+          XDG_RUNTIME_DIR="${runtime}" \
+          DBUS_SESSION_BUS_ADDRESS="${bus}" \
+          xfconf-query \
+            --channel xfce4-keyboard-shortcuts \
+            --property '/commands/custom/<Super><Shift>a'
+      } 2>/dev/null || true)"
+      [[ "${shortcut}" == aios-chat ]] && shortcut_ready=1 || shortcut_ready=0
+    fi
+
+    if (( SECONDS - assistant_last_attempt >= 20 && SECONDS + 125 < deadline )) \
+      && [[ -S "${runtime}/aios/assistant.sock" ]]; then
+      assistant_last_attempt="${SECONDS}"
+      if timeout 120 runuser -u "${username}" -- env \
+        XDG_RUNTIME_DIR="${runtime}" \
+        /usr/bin/ai --timeout 105 \
+          'Reply with one short sentence confirming that this installed AI OS assistant is offline.' \
+          >/run/aios-installed-answer 2>/dev/null \
+        && [[ -s /run/aios-installed-answer ]]; then
+        assistant_ready=1
+      fi
+    fi
+
+    display="$(tr '\0' '\n' < "/proc/${session_pid}/environ" \
+      | sed -n 's/^DISPLAY=//p' | head -n 1 || true)"
+    xauthority="$(tr '\0' '\n' < "/proc/${session_pid}/environ" \
+      | sed -n 's/^XAUTHORITY=//p' | head -n 1 || true)"
+    if [[ -n "${display}" ]]; then
+      root_windows="$({
+        timeout 3 runuser -u "${username}" -- env \
+          DISPLAY="${display}" \
+          XAUTHORITY="${xauthority:-/home/${username}/.Xauthority}" \
+          xprop -root _NET_CLIENT_LIST
+      } 2>/dev/null || true)"
+      mapfile -t window_ids < <(printf '%s\n' "${root_windows}" \
+        | grep -Eo '0x[0-9a-fA-F]+' || true)
+      for window_id in "${window_ids[@]}"; do
+        properties="$({
+          timeout 3 runuser -u "${username}" -- env \
+            DISPLAY="${display}" \
+            XAUTHORITY="${xauthority:-/home/${username}/.Xauthority}" \
+            xprop -id "${window_id}" _NET_WM_NAME WM_NAME _NET_WM_PID
+        } 2>/dev/null || true)"
+        window_pid="$(sed -n \
+          's/^_NET_WM_PID(CARDINAL) = \([0-9][0-9]*\)$/\1/p' \
+          <<< "${properties}" | head -n 1)"
+        if grep -Eq '^(WM_NAME|_NET_WM_NAME).* = "AI OS Assistant"$' \
+          <<< "${properties}" \
+          && [[ -n "${window_pid}" && -r "/proc/${window_pid}/cmdline" ]] \
+          && [[ "$(stat -c %u "/proc/${window_pid}")" == "${uid}" ]] \
+          && tr '\0' ' ' < "/proc/${window_pid}/cmdline" \
+            | grep -qF '/usr/lib/aios/assistant/aios_chat.py'; then
+          chat_ready=1
+          break
+        fi
+      done
+    fi
+    [[ -S "${runtime}/aios/assistant.sock" ]] \
+      && assistant_socket_ready=1 || assistant_socket_ready=0
+  fi
+
+  if (( display_ready && session_ready && assistant_ready && assistant_socket_ready && shortcut_ready && chat_ready )); then
+    touch /run/aios-installed-ready
+    if [[ -w /dev/ttyS0 ]]; then
+      printf 'AIOS_INSTALLED_READY\n' > /dev/ttyS0
+    fi
+    exit 0
+  fi
+  sleep 1
+done
+
+failure_marker "display=${display_ready} session=${session_ready} assistant=${assistant_ready} socket=${assistant_socket_ready} shortcut=${shortcut_ready} chat=${chat_ready}"
+exit 1

@@ -1,0 +1,11 @@
+[Unit]
+Description=Create the AI OS live-session user
+Before=display-manager.service lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/aios/create-live-user
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

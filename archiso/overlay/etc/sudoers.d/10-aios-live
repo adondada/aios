@@ -1,0 +1,2 @@
+Defaults:aios closefrom_override
+aios ALL=(ALL:ALL) NOPASSWD: ALL

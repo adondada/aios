@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH=/usr/lib/aios
+export AIOS_INSTALLER_OPTIONS=/usr/share/aios/installer-options.json
+exec /usr/bin/python /usr/lib/aios/aios_setup.py "$@"

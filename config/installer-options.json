@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "shells": [
+    {
+      "id": "plasma",
+      "name": "KDE Plasma",
+      "kind": "desktop",
+      "summary": "Feature-rich and highly configurable",
+      "session": "plasma",
+      "display_manager": "plasmalogin",
+      "packages": ["plasma-meta", "plasma-login-manager", "konsole", "dolphin"]
+    },
+    {
+      "id": "gnome",
+      "name": "GNOME",
+      "kind": "desktop",
+      "summary": "Focused workflow with strong accessibility",
+      "session": "gnome",
+      "display_manager": "gdm",
+      "packages": ["gnome", "gdm"]
+    },
+    {
+      "id": "xfce",
+      "name": "XFCE",
+      "kind": "desktop",
+      "summary": "Lightweight, familiar, and dependable",
+      "session": "xfce",
+      "display_manager": "lightdm",
+      "packages": ["xfce4", "lightdm", "lightdm-gtk-greeter"]
+    },
+    {
+      "id": "hyprland",
+      "name": "Hyprland",
+      "kind": "window_manager",
+      "summary": "Dynamic Wayland tiling with polished visuals",
+      "session": "hyprland",
+      "display_manager": "sddm",
+      "packages": ["hyprland", "sddm", "kitty", "waybar", "wofi"]
+    },
+    {
+      "id": "sway",
+      "name": "Sway",
+      "kind": "window_manager",
+      "summary": "Keyboard-driven i3-compatible Wayland compositor",
+      "session": "sway",
+      "display_manager": "lightdm",
+      "packages": ["sway", "lightdm", "lightdm-gtk-greeter", "foot", "waybar", "wmenu"]
+    },
+    {
+      "id": "i3",
+      "name": "i3",
+      "kind": "window_manager",
+      "summary": "Fast and predictable X11 tiling",
+      "session": "i3",
+      "display_manager": "lightdm",
+      "packages": ["i3-wm", "lightdm", "lightdm-gtk-greeter", "kitty", "dmenu"]
+    }
+  ],
+  "ai_profiles": [
+    {
+      "id": "compact",
+      "name": "Compact",
+      "summary": "Bundled offline Qwen setup/chat model for 4–8 GB RAM",
+      "minimum_ram_gib": 4,
+      "recommended_model_billions": 0.5,
+      "bundled": true,
+      "model_name": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "model_repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "model_revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "model_license": "Apache-2.0",
+      "model_bytes": 491400032,
+      "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "summary": "Post-install target for 8–16 GB RAM; model not bundled yet",
+      "minimum_ram_gib": 8,
+      "recommended_model_billions": 4
+    },
+    {
+      "id": "capable",
+      "name": "Capable",
+      "summary": "Post-install target for 16+ GB RAM/GPU; model not bundled yet",
+      "minimum_ram_gib": 16,
+      "recommended_model_billions": 8
+    }
+  ]
+}

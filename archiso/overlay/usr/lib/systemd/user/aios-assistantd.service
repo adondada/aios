@@ -1,0 +1,48 @@
+[Unit]
+Description=AI OS local assistant broker
+Documentation=file:///usr/share/doc/aios/security-model.md
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python /usr/lib/aios/assistant/assistantd.py
+Restart=on-failure
+RestartSec=2s
+RuntimeDirectory=aios
+RuntimeDirectoryMode=0700
+UMask=0077
+Environment=AIOS_MODEL_PATH=/usr/share/aios/models/qwen2.5-0.5b-instruct-q4_k_m.gguf
+Environment=AIOS_LLAMA_BINARY=/usr/bin/llama-simple
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+# Hide the real home and runtime trees. RuntimeDirectory= re-exposes only
+# %t/aios as the daemon's private, writable socket directory.
+ProtectHome=tmpfs
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProtectSystem=strict
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+IPAddressDeny=any
+TasksMax=64
+CPUQuota=200%
+MemoryHigh=1G
+MemoryMax=1400M
+TimeoutStopSec=5s
+
+[Install]
+WantedBy=default.target

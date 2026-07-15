@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+display_ready=0
+user_ready=0
+session_ready=0
+setup_ready=0
+assistant_ready=0
+shortcut_ready=0
+assistant_last_attempt=-15
+
+for attempt in $(seq 1 180); do
+  systemctl is-active --quiet display-manager.service && display_ready=1 || display_ready=0
+  id -u aios >/dev/null 2>&1 && user_ready=1 || user_ready=0
+  pgrep -u aios -x xfce4-session >/dev/null && session_ready=1 || session_ready=0
+  pgrep -u aios -f '/usr/lib/aios/aios_setup.py' >/dev/null && setup_ready=1 || setup_ready=0
+
+  if (( user_ready && session_ready )); then
+    uid="$(id -u aios)"
+    runtime="/run/user/${uid}"
+    if (( ! shortcut_ready )) && [[ -S "${runtime}/bus" ]]; then
+      shortcut="$(
+        timeout 3 runuser -u aios -- env \
+          XDG_RUNTIME_DIR="${runtime}" \
+          DBUS_SESSION_BUS_ADDRESS="unix:path=${runtime}/bus" \
+          xfconf-query \
+            --channel xfce4-keyboard-shortcuts \
+            --property '/commands/custom/<Super><Shift>a' \
+          2>/dev/null || true
+      )"
+      [[ "${shortcut}" == aios-chat ]] && shortcut_ready=1 || shortcut_ready=0
+    fi
+
+    if (( ! assistant_ready && attempt - assistant_last_attempt >= 15 )) \
+      && [[ -S "${runtime}/aios/assistant.sock" ]]; then
+      assistant_last_attempt="${attempt}"
+      if timeout 90 runuser -u aios -- env \
+        XDG_RUNTIME_DIR="${runtime}" \
+        /usr/bin/ai --timeout 75 \
+          'In one short sentence, explain what the offline AI OS assistant is.' \
+          >/dev/null 2>&1; then
+        assistant_ready=1
+      fi
+    fi
+  fi
+
+  if (( display_ready && user_ready && session_ready && setup_ready && assistant_ready && shortcut_ready )); then
+    touch /run/aios-live-ready
+    if [[ -w /dev/ttyS0 ]]; then
+      printf 'AIOS_LIVE_READY\n' > /dev/ttyS0
+    fi
+    exit 0
+  fi
+  sleep 1
+done
+
+if [[ -w /dev/ttyS0 ]]; then
+  printf 'AIOS_LIVE_FAILED display=%d user=%d session=%d setup=%d assistant=%d shortcut=%d\n' \
+    "${display_ready}" "${user_ready}" "${session_ready}" "${setup_ready}" \
+    "${assistant_ready}" "${shortcut_ready}" > /dev/ttyS0
+fi
+exit 1

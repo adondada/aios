@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AI OS Assistant
+Comment=Chat privately with the bundled local model
+Exec=aios-chat
+Icon=system-search-symbolic
+Terminal=false
+Categories=Utility;
+Keywords=AI;assistant;chat;local;
+StartupNotify=true

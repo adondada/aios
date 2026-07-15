@@ -1,0 +1,6 @@
+NAME="AI OS"
+PRETTY_NAME="AI OS Developer Preview"
+ID=aios
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;105;90;255"

@@ -1,0 +1,13 @@
+[Unit]
+Description=AI OS destructive installation smoke test (test images only)
+After=local-fs.target
+Before=display-manager.service aios-live-user.service aios-ready.service graphical.target
+ConditionPathExists=/sys/firmware/efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/aios/install-e2e
+TimeoutStartSec=35min
+
+[Install]
+WantedBy=multi-user.target

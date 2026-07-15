@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AI OS installed-system smoke chat
+Exec=aios-chat
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

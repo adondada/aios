@@ -1,0 +1,37 @@
+# Graphical live session
+adwaita-icon-theme
+firefox
+gvfs
+lightdm
+lightdm-gtk-greeter
+mesa
+noto-fonts
+polkit-gnome
+thunar
+tumbler
+xf86-video-vesa
+xfce4-panel
+xfce4-session
+xfce4-settings
+xfce4-terminal
+xfconf
+xfdesktop
+xfwm4
+xorg-server
+xorg-xinit
+
+# Setup application
+archinstall
+gtk4
+llama-cpp
+python
+python-gobject
+
+# Desktop services
+network-manager-applet
+networkmanager
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+xdg-user-dirs

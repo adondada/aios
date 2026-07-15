@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! getent group autologin >/dev/null; then
+  groupadd --system autologin
+fi
+
+if ! id -u aios >/dev/null 2>&1; then
+  useradd --create-home --shell /bin/bash --comment "AI OS Live User" aios
+  passwd --delete aios
+fi
+
+for group in wheel audio video storage autologin; do
+  if getent group "${group}" >/dev/null; then
+    usermod --append --groups "${group}" aios
+  fi
+done
+
+install -d -m 0700 -o aios -g aios /home/aios/.config
+chown -R aios:aios /home/aios

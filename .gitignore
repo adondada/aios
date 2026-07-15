@@ -1,0 +1,50 @@
+/build/
+/out/
+/artifacts/
+/cache/
+*.iso
+*.img
+*.qcow2
+*.log
+__pycache__/
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+# Dependencies
+node_modules/
+vendor/
+.venv/
+venv/
+*.py[cod]
+# Builds and caches
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+coverage/
+# Runtime data
+uploads/
+storage/
+tmp/
+temp/
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+node_modules/
+dist/
+build/
+*.log

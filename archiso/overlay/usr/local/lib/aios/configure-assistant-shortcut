@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v xfconf-query >/dev/null; then
+  exit 0
+fi
+
+channel=xfce4-keyboard-shortcuts
+property='/commands/custom/<Super><Shift>a'
+command=aios-chat
+
+current="$(xfconf-query --channel "${channel}" --property "${property}" 2>/dev/null || true)"
+if [[ "${current}" == "${command}" ]]; then
+  exit 0
+fi
+if [[ -n "${current}" ]]; then
+  # Never replace a shortcut the user or desktop already assigned.
+  exit 0
+fi
+
+xfconf-query \
+  --channel "${channel}" \
+  --property "${property}" \
+  --create \
+  --type string \
+  --set "${command}"

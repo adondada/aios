@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AI OS Setup
+Comment=Configure and install AI OS
+Exec=aios-setup
+Icon=system-software-install
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

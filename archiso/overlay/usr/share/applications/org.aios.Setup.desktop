@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install AI OS
+GenericName=System Installer
+Comment=Configure and install AI OS
+Exec=aios-setup
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=install;setup;AI OS;

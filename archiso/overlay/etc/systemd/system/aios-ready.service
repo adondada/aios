@@ -1,0 +1,13 @@
+[Unit]
+Description=Signal that the AI OS graphical live target is ready
+After=display-manager.service aios-live-user.service
+Wants=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/aios/live-ready
+TimeoutStartSec=240s
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

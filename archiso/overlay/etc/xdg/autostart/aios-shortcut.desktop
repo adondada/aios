@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI OS Assistant shortcut
+Comment=Configure Super+Shift+A to open the local assistant
+Exec=/usr/local/lib/aios/configure-assistant-shortcut
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-Delay=3
